@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sohham's Recomp Program</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0e;
+    --bg2: #161616;
+    --bg3: #1e1e1e;
+    --accent: #e8ff47;
+    --accent2: #ff6b35;
+    --accent3: #47b8ff;
+    --text: #f0f0f0;
+    --muted: #888;
+    --border: #2a2a2a;
+    --red: #ff4757;
+    --green: #2ed573;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 40px 24px 24px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 240px; height: 240px;
+    background: radial-gradient(circle, rgba(232,255,71,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(42px, 10vw, 72px);
+    line-height: 0.9;
+    letter-spacing: 1px;
+    color: var(--text);
+  }
+  .header h1 span { color: var(--accent); }
+  .header-sub {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 300;
+    max-width: 340px;
+    line-height: 1.6;
+  }
+
+  /* STATS ROW */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .stat {
+    background: var(--bg);
+    padding: 16px 20px;
+    text-align: center;
+  }
+  .stat-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* WEEK NAV */
+  .week-nav {
+    display: flex;
+    gap: 8px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .week-nav::-webkit-scrollbar { display: none; }
+  .week-btn {
+    flex-shrink: 0;
+    padding: 8px 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: 2px;
+  }
+  .week-btn.active {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .week-btn:hover:not(.active) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* DAY TABS */
+  .day-tabs {
+    display: flex;
+    gap: 0;
+    padding: 16px 24px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .day-tabs::-webkit-scrollbar { display: none; }
+  .day-tab {
+    flex-shrink: 0;
+    padding: 10px 16px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-right: 4px;
+    border-radius: 4px 4px 0 0;
+    position: relative;
+  }
+  .day-tab.active {
+    background: var(--bg3);
+    color: var(--text);
+    border-color: var(--border);
+  }
+  .day-tab.rest-day { color: var(--muted); }
+  .day-tab.rest-day.active { color: var(--accent3); }
+  .day-dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  /* DAY CONTENT */
+  .day-content {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-top: none;
+    margin: 0 24px;
+    border-radius: 0 0 8px 8px;
+    padding: 24px;
+    min-height: 300px;
+  }
+
+  .day-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .day-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    line-height: 1;
+    letter-spacing: 1px;
+  }
+  .day-focus {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 1px;
+  }
+  .day-badge {
+    padding: 6px 14px;
+    border-radius: 2px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .badge-training { background: rgba(232,255,71,0.12); color: var(--accent); }
+  .badge-rest { background: rgba(71,184,255,0.12); color: var(--accent3); }
+  .badge-posture { background: rgba(255,107,53,0.12); color: var(--accent2); }
+
+  /* POSTURE BLOCK */
+  .posture-block {
+    background: rgba(255,107,53,0.06);
+    border: 1px solid rgba(255,107,53,0.2);
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  .posture-block-title {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--accent2);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .posture-exercises {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .posture-pill {
+    padding: 5px 12px;
+    background: rgba(255,107,53,0.1);
+    border: 1px solid rgba(255,107,53,0.2);
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--text);
+  }
+  .posture-pill span {
+    color: var(--accent2);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    margin-left: 6px;
+  }
+
+  /* EXERCISE TABLE */
+  .section-label {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    margin-top: 4px;
+  }
+
+  .exercise-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .exercise-card {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 16px;
+    transition: border-color 0.2s;
+    cursor: default;
+  }
+  .exercise-card:hover { border-color: rgba(232,255,71,0.3); }
+  .exercise-card.done {
+    border-color: rgba(46,213,115,0.3);
+    background: rgba(46,213,115,0.04);
+  }
+
+  .ex-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    color: var(--muted);
+    line-height: 1;
+  }
+  .ex-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+  .ex-detail {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+  .ex-detail .highlight { color: var(--accent); }
+  .ex-meta {
+    text-align: right;
+  }
+  .ex-sets {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .ex-reps {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .check-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    width: 28px; height: 28px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+    grid-column: 1;
+  }
+  .check-btn.checked {
+    background: rgba(46,213,115,0.15);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  /* REST INFO */
+  .rest-info {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  .rest-chip {
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .rest-chip.between { background: rgba(232,255,71,0.08); color: var(--accent); border: 1px solid rgba(232,255,71,0.2); }
+  .rest-chip.between-sets { background: rgba(255,107,53,0.08); color: var(--accent2); border: 1px solid rgba(255,107,53,0.2); }
+  .rest-chip.duration { background: rgba(71,184,255,0.08); color: var(--accent3); border: 1px solid rgba(71,184,255,0.2); }
+
+  /* REST DAY */
+  .rest-day-content {
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .rest-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+  }
+  .rest-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--accent3);
+    margin-bottom: 8px;
+  }
+  .rest-desc {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+    max-width: 300px;
+    margin: 0 auto 20px;
+  }
+  .rest-activities {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 280px;
+    margin: 0 auto;
+  }
+  .rest-activity {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 16px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* NOTES */
+  .notes-block {
+    margin-top: 20px;
+    padding: 14px 16px;
+    background: rgba(71,184,255,0.05);
+    border: 1px solid rgba(71,184,255,0.15);
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .notes-block strong { color: var(--accent3); font-weight: 500; }
+
+  /* PROGRESS */
+  .progress-section {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    margin-top: 16px;
+  }
+  .progress-label {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .progress-bar-bg {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  /* WEEK PROGRESSION NOTES */
+  .week-progression {
+    margin: 16px 24px;
+    padding: 14px 18px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 6px 6px 0;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .week-progression strong { color: var(--accent); }
+
+  /* FOOTER */
+  .footer {
+    padding: 24px;
+    border-top: 1px solid var(--border);
+    margin-top: 24px;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.5px;
+    line-height: 1.8;
+  }
+
+  @media (max-width: 480px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .exercise-card { grid-template-columns: 28px 1fr; }
+    .ex-meta { display: none; }
+    .day-content { padding: 16px; margin: 0 12px; }
+    .day-tabs { padding: 16px 12px 0; }
+    .week-nav { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-tag">// Structured Recomp Program — Bodyweight</div>
+  <h1>SOHHAM'S<br><span>RECOMP</span></h1>
+  <p class="header-sub">4-week progressive bodyweight plan. Fat loss + posture correction + glute & back development.</p>
+</div>
+
+<div class="stats-row">
+  <div class="stat">
+    <div class="stat-val">4</div>
+    <div class="stat-label">Weeks</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val">5</div>
+    <div class="stat-label">Days/Week</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val">45</div>
+    <div class="stat-label">Min/Session</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val">0</div>
+    <div class="stat-label">Equipment</div>
+  </div>
+</div>
+
+<div class="week-nav" id="weekNav">
+  <button class="week-btn active" onclick="setWeek(1)">WEEK 1</button>
+  <button class="week-btn" onclick="setWeek(2)">WEEK 2</button>
+  <button class="week-btn" onclick="setWeek(3)">WEEK 3</button>
+  <button class="week-btn" onclick="setWeek(4)">WEEK 4</button>
+</div>
+
+<div class="week-progression" id="weekProgression"></div>
+
+<div class="day-tabs" id="dayTabs"></div>
+<div class="day-content" id="dayContent"></div>
+
+<div class="progress-section">
+  <div class="progress-label">// Week Progress</div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+  </div>
+</div>
+
+<div class="footer">
+  ⚡ Daily posture routine is MANDATORY every single day, even rest days — 10 minutes only<br>
+  💧 Water: 2.5–3L daily · 🥩 Protein: 130–140g daily · 🍽 Calories: ~2000–2100 kcal<br>
+  🔍 Search exercise names on YouTube with "Jeff Cavaliere" or "Jeff Nippard" for form tutorials
+</div>
+
+<script>
+const POSTURE_ROUTINE = [
+  { name: "Glute Bridge", detail: "3×15, 2s hold at top" },
+  { name: "Dead Bug", detail: "3×8 slow" },
+  { name: "90-90 Hip Flexor Stretch", detail: "60s each side" },
+  { name: "Wall Angel", detail: "2×10 slow" },
+  { name: "Chest Doorframe Stretch", detail: "30s hold" }
+];
+
+const WEEK_NOTES = {
+  1: "<strong>Week 1 — Foundation:</strong> Focus entirely on FORM. Don't rush reps. Use the tempo guide. Every rep controlled. If an exercise is easy, slow it down (3-1-3 tempo). Your nervous system is learning movement patterns this week.",
+  2: "<strong>Week 2 — Add Volume:</strong> Add 1 set to every exercise that felt manageable in Week 1. Reduce rest by 10 seconds where you can. Focus on squeezing the target muscle, not just completing the movement.",
+  3: "<strong>Week 3 — Intensity Up:</strong> Introduce harder variations (single-leg versions, elevated feet, pauses). Push to 1–2 reps from failure on the last set of each exercise. This is where real adaptation happens.",
+  4: "<strong>Week 4 — Deload + Test:</strong> Drop volume by 30% (remove 1 set per exercise). Focus on perfect form and full range of motion. Take progress photos on Day 7. Then restart from Week 1 with harder variations throughout."
+};
+
+const DAYS = [
+  {
+    name: "MON",
+    label: "Day 1",
+    title: "BACK + BICEPS",
+    focus: "POSTERIOR UPPER BODY + POSTURE",
+    type: "training",
+    color: "#e8ff47",
+    rest: { between: "60s between exercises", sets: "45s between sets" },
+    exercises: [
+      { name: "Superman Hold", detail: "Lower back + erectors · 3s hold each rep", sets: "3", reps: "12 reps", yt: "superman hold exercise" },
+      { name: "Prone Y-T-W", detail: "Postural back muscles · lie face down, raise arms in Y, T, W", sets: "3", reps: "10 each shape" },
+      { name: "Reverse Snow Angel", detail: "Upper back · lie face down, arms sweep from hips to overhead", sets: "3", reps: "15 reps" },
+      { name: "Doorframe Row / Table Row", detail: "Mid back · lie under table, pull chest to edge", sets: "4", reps: "12 reps" },
+      { name: "Band / Towel Pull-Apart", detail: "Upper back + rear delts · hold towel taut, pull apart", sets: "3", reps: "20 reps" },
+      { name: "Chin-Up (or Negative)", detail: "Biceps + back · jump to top, lower slowly 5s if can't do full", sets: "3", reps: "Max reps" },
+      { name: "Towel Bicep Curl", detail: "Step on towel, curl handles up · works same as dumbbell curl", sets: "3", reps: "15 reps" }
+    ],
+    notes: "Search 'table bodyweight row tutorial' if you don't have a pull-up bar. The table row is one of the single best back exercises with zero equipment. 💡 Doorframe rows also work — stand in doorframe, hold frame, lean back and pull."
+  },
+  {
+    name: "TUE",
+    label: "Day 2",
+    title: "GLUTES + HAMSTRINGS",
+    focus: "POSTERIOR CHAIN + APT CORRECTION",
+    type: "training",
+    color: "#ff6b35",
+    rest: { between: "60s between exercises", sets: "45s between sets" },
+    exercises: [
+      { name: "Glute Bridge", detail: "Squeeze HARD at top · 2s hold · most important exercise for you", sets: "4", reps: "20 reps" },
+      { name: "Single-Leg Glute Bridge", detail: "One leg extended · 2s hold · builds glute imbalance", sets: "3", reps: "12/side" },
+      { name: "Hip Thrust (floor)", detail: "Back on sofa edge, feet flat · same as glute bridge but more range", sets: "4", reps: "15 reps" },
+      { name: "Bodyweight Romanian Deadlift", detail: "Hinge at hips, slight knee bend · feel stretch in hamstrings", sets: "4", reps: "12 reps" },
+      { name: "Single-Leg RDL", detail: "Balance on one leg, hinge · slow and controlled", sets: "3", reps: "10/side" },
+      { name: "Donkey Kick", detail: "On all fours · kick leg up and back · squeeze glute at top", sets: "3", reps: "15/side" },
+      { name: "Fire Hydrant", detail: "On all fours · lift leg out to side · glute medius", sets: "3", reps: "15/side" }
+    ],
+    notes: "This is your MOST IMPORTANT training day. Glutes and hamstrings fix the anterior pelvic tilt, build your flat butt, and reduce belly protrusion. Never skip this day. 💡 If glute bridge feels easy, add a pause at top or do it single-leg."
+  },
+  {
+    name: "WED",
+    label: "Day 3",
+    title: "CHEST + TRICEPS + SHOULDERS",
+    focus: "PUSH DAY + UPPER BODY SHAPING",
+    type: "training",
+    color: "#47b8ff",
+    rest: { between: "60s between exercises", sets: "45s between sets" },
+    exercises: [
+      { name: "Standard Push-Up", detail: "Full range · chest to floor · elbows 45° angle not flared", sets: "4", reps: "Max-2 reps" },
+      { name: "Wide Push-Up", detail: "Hands wider than shoulder width · more chest activation", sets: "3", reps: "12 reps" },
+      { name: "Decline Push-Up", detail: "Feet elevated on chair · hits upper chest + shoulders", sets: "3", reps: "10 reps" },
+      { name: "Diamond Push-Up", detail: "Hands together forming diamond · triceps focus", sets: "3", reps: "8–10 reps" },
+      { name: "Pike Push-Up", detail: "Hips high in V-shape, lower head between hands · shoulder press", sets: "3", reps: "10 reps" },
+      { name: "Tricep Dip (on chair)", detail: "Hands on chair edge behind you · lower body, press up", sets: "3", reps: "12 reps" },
+      { name: "Shoulder Tap Plank", detail: "Push-up position, tap each shoulder alternating · core + shoulders", sets: "3", reps: "20 taps total" }
+    ],
+    notes: "Given your right shoulder issue — stop immediately if you feel any shoulder impingement. For pike push-ups, keep elbows tracking forward not flaring. Neutral grip variations are easier on the shoulder. 💡 If standard push-up is too easy, elevate feet or slow the tempo to 3-1-3."
+  },
+  {
+    name: "THU",
+    label: "Day 4",
+    title: "QUADS + CORE",
+    focus: "LOWER BODY + BELLY FAT ATTACK",
+    type: "training",
+    color: "#e8ff47",
+    rest: { between: "60s between exercises", sets: "45s between sets" },
+    exercises: [
+      { name: "Bodyweight Squat", detail: "Feet shoulder width · go deep · squeeze glutes at top", sets: "4", reps: "20 reps" },
+      { name: "Bulgarian Split Squat", detail: "Rear foot elevated on chair · single best glute + quad exercise", sets: "4", reps: "10/side" },
+      { name: "Sumo Squat", detail: "Wide stance, toes out · inner thighs + glutes", sets: "3", reps: "15 reps" },
+      { name: "Plank", detail: "Straight line · no hips sagging · breathe steadily", sets: "3", reps: "45 seconds" },
+      { name: "Dead Bug", detail: "Lower back FLAT on floor · opposite arm + leg extend slowly", sets: "3", reps: "8/side slow" },
+      { name: "Hollow Body Hold", detail: "Arms overhead, legs raised · lower back PRESSED to floor", sets: "3", reps: "25 seconds" },
+      { name: "Bicycle Crunch", detail: "Slow and controlled · elbow to opposite knee · don't pull neck", sets: "3", reps: "12/side" },
+      { name: "Single-Leg Calf Raise", detail: "On stair edge or flat floor · you already have good calves, maintain", sets: "3", reps: "20/side" }
+    ],
+    notes: "Bulgarian Split Squat will be hardest exercise in the program — it's meant to be. Start slow, hold wall for balance if needed. For core work: QUALITY over quantity. 8 perfect dead bugs > 20 sloppy ones. 💡 Wall sit (60s) can replace squats if knees ache."
+  },
+  {
+    name: "FRI",
+    label: "Day 5",
+    title: "FULL POSTERIOR + CORE FINISHER",
+    focus: "COMPOUND FULL BODY + WEEKLY BURN",
+    type: "training",
+    color: "#ff6b35",
+    rest: { between: "45s between exercises", sets: "30s between sets" },
+    exercises: [
+      { name: "Hip Hinge (Bodyweight Deadlift)", detail: "Stand on towel ends, hinge and pull · posterior chain", sets: "4", reps: "12 reps" },
+      { name: "Good Morning", detail: "Hands behind head, hinge forward · lower back + hamstrings", sets: "3", reps: "12 reps" },
+      { name: "Glute Bridge (weighted with backpack)", detail: "Add books/water bottles in backpack · progressive overload", sets: "4", reps: "15 reps" },
+      { name: "Table Row", detail: "Same as Monday · fatigue these muscles again end of week", sets: "3", reps: "12 reps" },
+      { name: "Woodchop (towel or no equipment)", detail: "Rotate torso pulling arms diagonally · obliques + core", sets: "3", reps: "12/side" },
+      { name: "Mountain Climber", detail: "Plank position · drive knees to chest alternately · cardio + core", sets: "3", reps: "30 seconds" },
+      { name: "Burpee (modified)", detail: "No jump if knee issues · step out instead of jump", sets: "3", reps: "8 reps" },
+      { name: "Superman → Hold → Release", detail: "Raise everything, hold 3s, lower completely · end on this", sets: "3", reps: "10 reps" }
+    ],
+    notes: "Friday is slightly higher intensity and shorter rest — this is intentional to boost calorie burn going into the weekend. The backpack weighted bridge is your first progressive overload tool — start light (2–3kg of books). 💡 This session should leave you feeling genuinely fatigued."
+  },
+  {
+    name: "SAT",
+    label: "Day 6",
+    title: "ACTIVE RECOVERY",
+    focus: "WALK + POSTURE ROUTINE ONLY",
+    type: "rest",
+    activities: [
+      { icon: "🚶", text: "Brisk walk 40–60 minutes" },
+      { icon: "🧘", text: "Daily posture routine (10 min)" },
+      { icon: "💧", text: "Extra hydration — 3L minimum" },
+      { icon: "🥗", text: "Eat at or slightly under calorie target" },
+      { icon: "😴", text: "Sleep 7–8 hours tonight — growth happens here" }
+    ]
+  },
+  {
+    name: "SUN",
+    label: "Day 7",
+    title: "FULL REST",
+    focus: "RECOVERY + POSTURE ROUTINE ONLY",
+    type: "rest",
+    activities: [
+      { icon: "🛌", text: "Full rest — no training" },
+      { icon: "🧘", text: "Daily posture routine (10 min) — still mandatory" },
+      { icon: "📸", text: "Week 4 only: take progress photos today" },
+      { icon: "🍱", text: "Meal prep if possible for the week ahead" },
+      { icon: "💬", text: "Reflect: which exercises felt strongest?" }
+    ]
+  }
+];
+
+let currentWeek = 1;
+let currentDay = 0;
+let checked = {};
+
+function setWeek(w) {
+  currentWeek = w;
+  document.querySelectorAll('.week-btn').forEach((b, i) => {
+    b.classList.toggle('active', i + 1 === w);
+  });
+  document.getElementById('weekProgression').innerHTML = WEEK_NOTES[w];
+  renderDay(currentDay);
+  updateProgress();
+}
+
+function renderTabs() {
+  const container = document.getElementById('dayTabs');
+  container.innerHTML = DAYS.map((d, i) => {
+    const isRest = d.type === 'rest';
+    const dotColor = isRest ? '#47b8ff' : d.color;
+    return `<button class="day-tab ${isRest ? 'rest-day' : ''} ${i === currentDay ? 'active' : ''}" onclick="selectDay(${i})">
+      <span class="day-dot" style="background:${dotColor}"></span>${d.name}
+    </button>`;
+  }).join('');
+}
+
+function selectDay(i) {
+  currentDay = i;
+  renderTabs();
+  renderDay(i);
+  updateProgress();
+}
+
+function renderDay(i) {
+  const d = DAYS[i];
+  const content = document.getElementById('dayContent');
+
+  if (d.type === 'rest') {
+    content.innerHTML = `
+      <div class="day-header">
+        <div>
+          <div class="day-title" style="color:var(--accent3)">${d.title}</div>
+          <div class="day-focus">${d.focus}</div>
+        </div>
+        <div class="day-badge badge-rest">REST DAY</div>
+      </div>
+      <div class="posture-block">
+        <div class="posture-block-title">// Daily Posture Routine — Do Every Single Day</div>
+        <div class="posture-exercises">
+          ${POSTURE_ROUTINE.map(p => `<div class="posture-pill">${p.name} <span>${p.detail}</span></div>`).join('')}
+        </div>
+      </div>
+      <div class="rest-day-content">
+        <div class="rest-icon">${i === 5 ? '🚶' : '🛌'}</div>
+        <div class="rest-title">${d.title}</div>
+        <p class="rest-desc">Your muscles grow during rest, not during training. This day is as important as any workout day.</p>
+        <div class="rest-activities">
+          ${d.activities.map(a => `<div class="rest-activity">${a.icon} <span>${a.text}</span></div>`).join('')}
+        </div>
+      </div>`;
+    return;
+  }
+
+  const weekMods = getWeekModifiers(currentWeek);
+
+  content.innerHTML = `
+    <div class="day-header">
+      <div>
+        <div class="day-title">${d.title}</div>
+        <div class="day-focus">${d.focus}</div>
+      </div>
+      <div class="day-badge badge-training">TRAINING DAY</div>
+    </div>
+
+    <div class="posture-block">
+      <div class="posture-block-title">// Start Every Session With This — Posture Routine (10 min)</div>
+      <div class="posture-exercises">
+        ${POSTURE_ROUTINE.map(p => `<div class="posture-pill">${p.name} <span>${p.detail}</span></div>`).join('')}
+      </div>
+    </div>
+
+    <div class="section-label">// Main Session</div>
+    <div class="exercise-list">
+      ${d.exercises.map((ex, ei) => {
+        const key = `${currentWeek}-${i}-${ei}`;
+        const isDone = checked[key];
+        const sets = weekMods.addSet && ei < 3 ? String(parseInt(ex.sets) + 1) : ex.sets;
+        return `
+        <div class="exercise-card ${isDone ? 'done' : ''}" id="card-${key}">
+          <button class="check-btn ${isDone ? 'checked' : ''}" onclick="toggleCheck('${key}')">${isDone ? '✓' : ''}</button>
+          <div>
+            <div class="ex-name">${ex.name}</div>
+            <div class="ex-detail">${ex.detail} · <span class="highlight">Rest: ${d.rest.sets}</span></div>
+          </div>
+          <div class="ex-meta">
+            <div class="ex-sets">${sets}</div>
+            <div class="ex-reps">sets · ${ex.reps}</div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div class="rest-info">
+      <div class="rest-chip between">⏱ ${d.rest.between}</div>
+      <div class="rest-chip between-sets">🔁 ${d.rest.sets} between sets</div>
+      <div class="rest-chip duration">⏰ ~${weekMods.duration} min total</div>
+    </div>
+
+    ${d.notes ? `<div class="notes-block"><strong>💡 Coach Note:</strong> ${d.notes}</div>` : ''}
+  `;
+}
+
+function getWeekModifiers(w) {
+  return {
+    1: { addSet: false, duration: "40–45" },
+    2: { addSet: true, duration: "45–50" },
+    3: { addSet: true, duration: "50–55" },
+    4: { addSet: false, duration: "35–40" }
+  }[w];
+}
+
+function toggleCheck(key) {
+  checked[key] = !checked[key];
+  renderDay(currentDay);
+  updateProgress();
+}
+
+function updateProgress() {
+  const trainingDays = DAYS.filter(d => d.type === 'training');
+  let total = 0, done = 0;
+  trainingDays.forEach((d, di) => {
+    const dayIdx = DAYS.indexOf(d);
+    d.exercises.forEach((ex, ei) => {
+      total++;
+      const key = `${currentWeek}-${dayIdx}-${ei}`;
+      if (checked[key]) done++;
+    });
+  });
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+// Init
+document.getElementById('weekProgression').innerHTML = WEEK_NOTES[1];
+renderTabs();
+renderDay(0);
+updateProgress();
+</script>
+</body>
+</html>

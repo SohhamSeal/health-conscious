@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#1a1a2e"/>
+  <!-- Head -->
+  <circle cx="32" cy="12" r="6" fill="#39FF14"/>
+  <!-- Neck -->
+  <rect x="29" y="17" width="6" height="4" rx="1" fill="#39FF14"/>
+  <!-- Torso -->
+  <path d="M22 21 Q27 19 32 21 Q37 19 42 21 L44 38 Q38 42 32 40 Q26 42 20 38 Z" fill="#39FF14"/>
+  <!-- Left arm flexing -->
+  <path d="M22 21 Q16 20 13 25 Q10 28 9 24 Q7 19 12 16 Q14 14 16 17 Q17 20 15 23" fill="#39FF14" stroke="#39FF14" stroke-width="0.5" stroke-linejoin="round"/>
+  <!-- Left bicep bulge -->
+  <ellipse cx="13" cy="20" rx="4" ry="3" fill="#39FF14"/>
+  <!-- Right arm flexing -->
+  <path d="M42 21 Q48 20 51 25 Q54 28 55 24 Q57 19 52 16 Q50 14 48 17 Q47 20 49 23" fill="#39FF14" stroke="#39FF14" stroke-width="0.5" stroke-linejoin="round"/>
+  <!-- Right bicep bulge -->
+  <ellipse cx="51" cy="20" rx="4" ry="3" fill="#39FF14"/>
+  <!-- Legs -->
+  <path d="M24 38 L22 54 Q23 56 26 55 L28 40 Z" fill="#39FF14"/>
+  <path d="M40 38 L42 54 Q41 56 38 55 L36 40 Z" fill="#39FF14"/>
+</svg>
